@@ -1,5 +1,23 @@
 # Changelog
 
+## v4.5.2 (2026120700) — 2026-12-07
+
+### Fixed
+- Two copies of the block on one page no longer break each other. The block is added for the
+  whole site when it is installed (and by the 2025100450 upgrade), so a copy added in a course
+  before that upgrade, brought in by a course restore or created by a script appeared twice.
+  Both copies used the same page elements, and neither the Connect button nor the analysis
+  worked. Now only the first copy on a page shows; extra copies stay hidden, with a note in
+  editing mode so an administrator can delete them.
+- The install ping reports the version actually installed (it always sent 2026041801), goes to
+  the configured dashboard address, and is no longer sent by automated test runs (PHPUnit,
+  Behat).
+
+### Release notes
+- No database changes and no new settings. Sites can upgrade at any time; the dashboard needs
+  nothing new. Sites that show the block twice on some pages should upgrade: the block works
+  there again afterwards.
+
 ## v4.5.1 (2026112102) — 2026-11-21
 
 ### Changed

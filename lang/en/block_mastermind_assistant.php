@@ -182,6 +182,7 @@ $string['draft_quiz_prompt_new'] = 'Let me create questions for this {$a}!';
 $string['draft_url_prompt_edit'] = 'May I suggest alternative resources for this {$a}?';
 $string['draft_url_prompt_new'] = 'Let me recommend resources for this {$a}!';
 $string['dropoffsection'] = 'Drop-off Section: {$a}';
+$string['duplicateblock'] = 'This block is already on this page, because it is added for the whole site. This copy stays empty; you can delete it.';
 $string['enrolled_as_teacher'] = 'Enrolled as editing teacher';
 $string['entry_count_label'] = 'Number of Entries';
 $string['error_generating_content'] = 'Error generating content. Please try again.';

@@ -86,6 +86,25 @@ class block_mastermind_assistant extends block_base {
     }
 
     /**
+     * Whether this is the first copy of the block that renders on its page.
+     *
+     * @return bool
+     */
+    private function is_first_copy_on_page(): bool {
+        static $first = null;
+        if (!$this->page) {
+            return true;
+        }
+        $first ??= new \WeakMap();
+        $id = (int) ($this->instance->id ?? 0);
+        if (!isset($first[$this->page])) {
+            $first[$this->page] = $id;
+            return true;
+        }
+        return $first[$this->page] === $id;
+    }
+
+    /**
      * Generate the block content with course-specific insights.
      *
      * @return stdClass
@@ -94,6 +113,20 @@ class block_mastermind_assistant extends block_base {
         global $COURSE;
 
         if ($this->content !== null) {
+            return $this->content;
+        }
+
+        // One copy per page. The site-wide block (db/install.php, upgrade 2025100450) is on every
+        // page, so a copy added in a course before that upgrade, brought in by a course restore or
+        // created by a script renders twice. The copies share element ids and JavaScript, and then
+        // neither works (2026-12-07). Only the first copy on a page shows; the others stay empty,
+        // which hides them, with a note while editing so an admin can delete them.
+        if (!$this->is_first_copy_on_page()) {
+            $this->content = new stdClass();
+            $this->content->text = $this->page->user_is_editing()
+                ? html_writer::div(get_string('duplicateblock', 'block_mastermind_assistant'), 'alert alert-info mb-0')
+                : '';
+            $this->content->footer = '';
             return $this->content;
         }
 

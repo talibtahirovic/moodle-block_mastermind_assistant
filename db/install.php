@@ -55,7 +55,9 @@ function xmldb_block_mastermind_assistant_install() {
     // all distribution channels (Moodle.org, direct download, etc.). Failure is
     // intentionally silent — the plugin must install cleanly even when the
     // dashboard is unreachable or the site has no outbound network access.
-    block_mastermind_assistant_send_install_ping($CFG);
+    if (block_mastermind_assistant_install_ping_allowed()) {
+        block_mastermind_assistant_send_install_ping($CFG);
+    }
 
     // Persistent post-install nudge: queue a bell-icon notification for every
     // site admin (delivered on next cron run, since the messaging subsystem
@@ -68,11 +70,42 @@ function xmldb_block_mastermind_assistant_install() {
 }
 
 /**
+ * Whether this install may report to the dashboard.
+ *
+ * Automated test runs (PHPUnit, Behat) install the plugin on every run; they
+ * used to ping the live dashboard each time (827 of 945 pings by 2026-12-07,
+ * all from www.example.com), drowning the real installs.
+ *
+ * @return bool
+ */
+function block_mastermind_assistant_install_ping_allowed(): bool {
+    return !((defined('PHPUNIT_TEST') && PHPUNIT_TEST) || defined('BEHAT_SITE_RUNNING'));
+}
+
+/**
+ * The install ping's payload: the site's address and the plugin version installed.
+ *
+ * @param object $cfg The Moodle $CFG global.
+ * @return array {lms_url: string, plugin_version: string}
+ */
+function block_mastermind_assistant_install_ping_payload($cfg): array {
+    // The version on disk, not a constant: the ping reported 2026041801 for every release.
+    $plugin = new stdClass();
+    require(__DIR__ . '/../version.php');
+    return [
+        'lms_url' => (string) ($cfg->wwwroot ?? ''),
+        'plugin_version' => (string) ($plugin->version ?? ''),
+    ];
+}
+
+/**
  * Send a non-blocking install ping to the dashboard.
  *
  * Uses Moodle's curl wrapper with a short connection/response timeout so a
  * slow or unreachable dashboard cannot hold up plugin installation. All
- * exceptions are swallowed: the install must succeed regardless.
+ * exceptions are swallowed: the install must succeed regardless. It goes to
+ * the configured dashboard (api_client::get_dashboard_url()), like every
+ * other request of the plugin.
  *
  * @param object $cfg The Moodle $CFG global.
  * @return void
@@ -83,10 +116,7 @@ function block_mastermind_assistant_send_install_ping($cfg): void {
     require_once($CFG->libdir . '/filelib.php');
 
     try {
-        $payload = json_encode([
-            'lms_url' => $cfg->wwwroot ?? '',
-            'plugin_version' => '2026041801',
-        ]);
+        $payload = json_encode(block_mastermind_assistant_install_ping_payload($cfg));
 
         $curl = new \curl();
         $curl->setHeader('Content-Type: application/json');
@@ -95,7 +125,7 @@ function block_mastermind_assistant_send_install_ping($cfg): void {
             'CURLOPT_TIMEOUT' => 3,
             'CURLOPT_RETURNTRANSFER' => true,
         ]);
-        $curl->post('https://mastermindassistant.ai/api/plugin-install', $payload);
+        $curl->post(\block_mastermind_assistant\api_client::get_dashboard_url() . '/api/plugin-install', $payload);
     } catch (\Throwable $e) {
         // Silently ignore — plugin install must never fail because of telemetry.
         debugging('Mastermind install ping failed: ' . $e->getMessage(), DEBUG_DEVELOPER);

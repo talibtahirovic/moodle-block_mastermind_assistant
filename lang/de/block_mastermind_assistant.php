@@ -182,6 +182,7 @@ $string['draft_quiz_prompt_new'] = 'Ich erstelle Fragen fuer diese(s) {$a}!';
 $string['draft_url_prompt_edit'] = 'Soll ich alternative Ressourcen fuer diese(s) {$a} vorschlagen?';
 $string['draft_url_prompt_new'] = 'Ich empfehle Ressourcen fuer diese(s) {$a}!';
 $string['dropoffsection'] = 'Absprungabschnitt: {$a}';
+$string['duplicateblock'] = 'Dieser Block ist auf dieser Seite bereits vorhanden, weil er für die ganze Website hinzugefügt ist. Diese Kopie bleibt leer; Sie können sie löschen.';
 $string['enrolled_as_teacher'] = 'Als Trainer/in eingeschrieben';
 $string['entry_count_label'] = 'Anzahl der Eintraege';
 $string['error_generating_content'] = 'Fehler bei der Inhaltserstellung. Bitte versuchen Sie es erneut.';

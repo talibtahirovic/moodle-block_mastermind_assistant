@@ -96,15 +96,30 @@ final class install_test extends \advanced_testcase {
         $this->resetAfterTest();
 
         // Force the dashboard URL to a guaranteed-unroutable target so the
-        // ping curl call fails fast.
+        // ping curl call fails fast. The ping goes to the configured dashboard,
+        // so this never reaches the live one.
         $CFG->forced_plugin_settings = $CFG->forced_plugin_settings ?? [];
         $CFG->forced_plugin_settings['block_mastermind_assistant'] = [
             'dashboard_url' => 'http://127.0.0.1:1', // Guaranteed connection refused.
         ];
 
-        // Should not throw despite the unreachable endpoint.
-        $result = xmldb_block_mastermind_assistant_install();
-        $this->assertTrue($result);
+        // The install itself skips the ping under PHPUnit; the sender must not throw either.
+        $this->assertTrue(xmldb_block_mastermind_assistant_install());
+        block_mastermind_assistant_send_install_ping($CFG);
+    }
+
+    public function test_install_ping_is_off_in_automated_tests(): void {
+        // PHPUnit and Behat install the plugin on every run: they must not report to the live dashboard.
+        $this->assertFalse(block_mastermind_assistant_install_ping_allowed());
+    }
+
+    public function test_install_ping_reports_the_installed_version(): void {
+        global $CFG;
+        $plugin = new \stdClass();
+        require($CFG->dirroot . '/blocks/mastermind_assistant/version.php');
+        $payload = block_mastermind_assistant_install_ping_payload($CFG);
+        $this->assertSame((string) $plugin->version, $payload['plugin_version']);
+        $this->assertSame($CFG->wwwroot, $payload['lms_url']);
     }
 
     public function test_install_does_not_create_duplicate_sticky_block(): void {
