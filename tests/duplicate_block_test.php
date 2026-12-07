@@ -36,8 +36,10 @@ final class duplicate_block_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/blocks/mastermind_assistant/block_mastermind_assistant.php');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $this->assertTrue($DB->record_exists('block_instances',
-            ['blockname' => 'mastermind_assistant', 'parentcontextid' => SYSCONTEXTID, 'showinsubcontexts' => 1]));
+        $this->assertTrue($DB->record_exists(
+            'block_instances',
+            ['blockname' => 'mastermind_assistant', 'parentcontextid' => SYSCONTEXTID, 'showinsubcontexts' => 1]
+        ));
         $DB->insert_record('block_instances', (object) [
             'blockname' => 'mastermind_assistant', 'parentcontextid' => $context->id, 'showinsubcontexts' => 0,
             'pagetypepattern' => 'course-view-*', 'subpagepattern' => null, 'defaultregion' => 'side-pre',
@@ -50,8 +52,10 @@ final class duplicate_block_test extends \advanced_testcase {
         $page->blocks->add_regions(['side-pre'], false);
         $page->blocks->set_default_region('side-pre');
         $page->blocks->load_blocks();
-        $blocks = array_values(array_filter($page->blocks->get_blocks_for_region('side-pre'),
-            static fn($b) => $b instanceof \block_mastermind_assistant));
+        $blocks = array_values(array_filter(
+            $page->blocks->get_blocks_for_region('side-pre'),
+            static fn($b) => $b instanceof \block_mastermind_assistant
+        ));
         return [$page, $blocks];
     }
 
@@ -72,10 +76,14 @@ final class duplicate_block_test extends \advanced_testcase {
         $USER->editing = 1;
         [, $blocks] = $this->page_with_two_copies();
         // Moodle asks the blocks of a region for content in page order.
-        $this->assertStringNotContainsString(get_string('duplicateblock', 'block_mastermind_assistant'),
-            $blocks[0]->get_content()->text);
-        $this->assertStringContainsString(get_string('duplicateblock', 'block_mastermind_assistant'),
-            $blocks[1]->get_content()->text);
+        $this->assertStringNotContainsString(
+            get_string('duplicateblock', 'block_mastermind_assistant'),
+            $blocks[0]->get_content()->text
+        );
+        $this->assertStringContainsString(
+            get_string('duplicateblock', 'block_mastermind_assistant'),
+            $blocks[1]->get_content()->text
+        );
         $this->assertFalse($blocks[1]->is_empty(), 'While editing, the extra copy stays visible so it can be deleted.');
     }
 }
